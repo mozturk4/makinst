@@ -18,6 +18,13 @@ export class Yapici{
     this.q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],kat(r,k)); this.q([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],kat(r,k));
     this.q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],kat(r,d+.1)); this.q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],kat(r,d+.1));
     if(alt) this.q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],kat(r,.5)); }
+  // pürüzsüz ızgara yüzey: H[i][j] noktaları; uv(i,j)->[u,v]; renk dizi ya da (i,j)
+  loft(H,renk,o={}){ const n=H.length,m=H[0].length,N=[],kp=o.kapali; for(let i=0;i<n;i++) for(let j=0;j<m;j++){ const a=H[Math.min(n-1,i+1)][j],b=H[Math.max(0,i-1)][j], j1=kp?(j+1)%(m-1):Math.min(m-1,j+1),j0=kp?(j-1+m-1)%(m-1):Math.max(0,j-1),c=H[i][j1],d=H[i][j0]; const ux=a[0]-b[0],uy=a[1]-b[1],uz=a[2]-b[2],vx=c[0]-d[0],vy=c[1]-d[1],vz=c[2]-d[2]; let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx; const l=(Math.hypot(x,y,z)||1)*(o.ters?-1:1); N.push([x/l,y/l,z/l]); }
+    const f=typeof renk==='function',k0=this.p.length/3; for(let i=0;i<n;i++) for(let j=0;j<m;j++){ this.p.push(...H[i][j]); this.n.push(...N[i*m+j]); this.c.push(...(f?renk(i,j):renk)); if(this.u) this.u.push(...(o.uv?o.uv(i,j):[0,0])); }
+    for(let i=0;i<n-1;i++) for(let j=0;j<m-1;j++){ const a=k0+i*m+j,b=a+1,c=a+m,d=c+1; o.ters?this.i.push(a,b,d,a,d,c):this.i.push(a,d,b,a,c,d); } }
+  // hazır şablon (indeksli) ekle: t={p,n,i}
+  sab(t,x,y,z,sx,sy,sz,r,g=0){ const k=this.p.length/3; for(let a=0;a<t.p.length;a+=3){ this.p.push(x+t.p[a]*sx,y+t.p[a+1]*sy,z+t.p[a+2]*sz); this.n.push(t.n[a],t.n[a+1],t.n[a+2]); const q=1+g*t.n[a+1]; this.c.push(r[0]*q,r[1]*q,r[2]*q); if(this.u) this.u.push(0,0); } for(const a of t.i) this.i.push(k+a); }
+  ekle(geo,mat,r){ const g=geo.clone(); if(mat) g.applyMatrix4(mat); const P=g.attributes.position.array,Q=g.attributes.normal.array,k=this.p.length/3; for(let a=0;a<P.length;a+=3){ this.p.push(P[a],P[a+1],P[a+2]); this.n.push(Q[a],Q[a+1],Q[a+2]); this.c.push(r[0],r[1],r[2]); if(this.u) this.u.push(0,0); } if(g.index) for(const a of g.index.array) this.i.push(k+a); else for(let a=0;a<P.length/3;a++) this.i.push(k+a); g.dispose(); }
   geo(){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(this.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3)); g.setAttribute('color',new T.Float32BufferAttribute(this.c,3)); if(this.u) g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));
     g.setIndex(this.p.length/3>65535?new T.Uint32BufferAttribute(this.i,1):new T.Uint16BufferAttribute(this.i,1)); return g; }
   get bos(){ return !this.i.length; }
@@ -44,3 +51,6 @@ export const YAZI='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
 export function koyuMu(h){ const c=parseInt(h.slice(1),16); return ((c>>16)*.3+((c>>8)&255)*.59+(c&255)*.11)<150; }
 export function doku(W,H,ciz){ const c=document.createElement('canvas'); c.width=W;c.height=H; const g=c.getContext('2d'); ciz(g,W,H,yuv); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.canvas=c; t.g=g; return t; }
 export function sigdir(g,yazi,enb,punto,kalin=600){ let p=punto; do{ g.font=`${kalin} ${p}px ${YAZI}`; p-=2; }while(g.measureText(yazi).width>enb&&p>10); }
+
+const icosa=(()=>{ let g=new T.IcosahedronGeometry(1,1); const P=g.attributes.position.array,m=new Map(),p=[],n=[],i=[]; for(let a=0;a<P.length;a+=3){ const k=[P[a],P[a+1],P[a+2]].map(v=>v.toFixed(3)).join(); if(!m.has(k)){ const q=1+.16*Math.sin(P[a]*9.1+P[a+1]*5.3)*Math.cos(P[a+2]*7.7); m.set(k,p.length/3); p.push(P[a]*q,P[a+1]*q,P[a+2]*q); n.push(P[a],P[a+1],P[a+2]); } i.push(m.get(k)); } return {p,n,i}; })();
+export const TOP=icosa;

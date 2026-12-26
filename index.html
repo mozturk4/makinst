@@ -26,13 +26,15 @@
     <div id="yonler" role="group" aria-label="Yön"></div>
     <div class="ay">
       <label class="gen">Mesaiye başlanacak durak<select id="bas"></select></label>
+      <label class="gen">Sefer uzunluğu<select id="uzun"><option value="5">Kısa: 5 durak</option><option value="10">Orta: 10 durak</option><option value="tam">Tam hat</option></select></label>
       <label>Saat<select id="saat"><option value="sabah">Sabah 07:15</option><option value="ogle">Öğle 12:30</option><option value="aksam">Akşam 18:12</option><option value="gece">Gece 22:30</option></select></label>
       <label>Hava<select id="hava"><option value="acik">Açık</option><option value="yagmur">Yağmurlu</option><option value="sis">Sisli</option><option value="kar">Karlı</option></select></label>
       <label class="gen">Zorluk<select id="zor"><option value="stajyer">Stajyer: uyanıklık düğmesi yok, az trafik</option><option value="kidemli">Kıdemli: uyanıklık düğmesi, sık sinyal kısıtı</option></select></label>
     </div>
     <details><summary id="durakOz">Tüm duraklar</summary><ol id="duraklar"></ol></details>
+    <details><summary id="albumOz">Fotoğraf albümü</summary><ul id="album"></ul></details>
     <p id="hata" hidden>Bu cihazda 3D görüntü (WebGL) açılamadı. Tarayıcını güncelleyip yeniden dene.</p>
-    <p class="not">Bağımsız bir hayran oyunudur; Metro İstanbul, TCDD ve İETT ile bağlantısı yoktur. Hat ve durak konumları gerçektir; istasyon içleri, çevre yapılar ve peron yönleri temsilidir.</p>
+    <p class="not">Bağımsız bir hayran oyunudur; Metro İstanbul, TCDD ve İETT ile bağlantısı yoktur. Hat ve durak konumları gerçektir; istasyon içleri, çevre yapılar ve peron yönleri ve araç renkleri temsilidir.</p>
     <div class="alt"><button id="basla">Mesaiye başla</button></div>
   </section>
 </main>
@@ -40,42 +42,38 @@
 <div id="oyun" hidden>
   <canvas id="sahne"></canvas>
   <div id="pip" hidden><span>Peron kamerası</span></div>
-  <header id="ust">
-    <span id="hatRz"></span>
-    <div class="sr"><small>Sıradaki</small><span id="uzak2"></span><b id="sirada"></b></div>
-    <div class="zm"><b id="saatY"></b><span id="gecik"></span></div>
-    <div class="pn"><b id="puan">0</b><small>puan</small></div>
-  </header>
-  <nav id="arac"><button data-p="harita">Harita</button><button data-p="kamera" class="kb">Kamera</button><button data-p="ses" id="ses" aria-pressed="true">Ses</button><button data-p="dur">Duraklat</button></nav>
-  <div id="gorev"><span id="gorevM"></span><button id="gorevB" hidden></button></div>
+  <header id="ust"><span id="hatRz"></span><div class="sr"><b id="sirada"></b><small><span id="uzak2"></span> <span id="saatY"></span> <span id="gecik"></span></small></div></header>
+  <nav id="arac"><button id="foto" data-p="foto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="3"/><circle cx="12" cy="13" r="3.500"/><path d="M8 7l1.500-2.500h5L16 7"/></svg><b id="fotoY"></b></button><button data-p="kamSec" class="kb yv" aria-label="Kamera açısı seç"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="3"/><circle cx="12" cy="13" r="3.500"/><path d="M8 7l1.500-2.500h5L16 7"/></svg></button><button data-p="menuA" class="yv" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
+  <div id="kamS" class="kb" hidden role="group" aria-label="Kamera açısı"></div>
+  <div id="menuP" hidden><p><b id="puan" hidden></b><span id="menuPuan"></span></p><ul id="gorevL" class="gl"></ul><div><button data-p="harita">Harita</button><button data-p="ses" id="ses" aria-pressed="true">Ses</button><button data-p="radyo" id="radyo" aria-pressed="false">Radyo</button><button data-p="dur">Duraklat</button></div></div>
   <p id="bildirim" role="status" hidden></p>
+  <p id="telsiz" hidden></p>
   <p id="altyazi" hidden></p>
-  <div id="sinyal" class="kb" hidden><i></i><i></i><i></i><b></b></div>
+  <div id="gorev"><span id="gorevM"></span><button id="gorevB" hidden></button></div>
   <div id="durC" class="kb" hidden><i></i><u id="durI"></u><b id="durM"></b></div>
   <div id="kumanda" class="kb">
-    <div id="gosterge"><b id="hizS">0</b><small>km/sa</small><span id="limS">80</span><em id="sonraL" hidden></em><small class="yl"><b id="yolcuS">0</b> yolcu</small></div>
     <div id="dug">
-      <button data-p="kapSol" id="kapSol" aria-pressed="false"><b>Kapı sol</b></button><button data-p="kapSag" id="kapSag" aria-pressed="false"><b>Kapı sağ</b></button>
-      <button data-p="anons"><b>Anons</b></button><button data-p="korna"><b>Korna</b></button>
-      <button data-p="uyan" id="uyan"><b>Uyanığım</b></button><button id="panoA" aria-expanded="false"><b>Pano</b></button>
+      <div id="hizli"><button data-p="hiz" id="hiz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z"/></svg><b id="hizY">Hızlan</b></button><button data-p="atla" id="atla" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l9 6-9 6zM18 5v14"/></svg><b>Durağa atla</b></button></div>
+      <button data-p="uyan" id="uyan" class="yv" aria-label="Uyanıklık düğmesi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-p="korna" class="yv" aria-label="Korna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11c5 0 9-1.500 14-5v12c-5-3.500-9-5-14-5z"/><path d="M8 13.500V18h3v-3.500"/></svg></button><button data-p="anons" class="yv" aria-label="Anons yap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M17 9c1.500 1.500 1.500 4.500 0 6"/></svg></button><button id="panoA" class="yv" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.500"/><circle cx="12" cy="9" r="1.500"/><circle cx="16" cy="9" r="1.500"/><path d="M8 13v4M16 13v4M12 13v4"/></svg><b>Pano</b></button>
     </div>
+    <div id="gosterge"><div id="sinyal" hidden><i></i><i></i><i></i><b></b></div><b id="hizS">0</b><span id="limS">80</span><em id="sonraL" hidden></em></div>
     <div id="kol" role="slider" tabindex="0" aria-label="Sürüş kolu" aria-valuemin="-5" aria-valuemax="4" aria-valuenow="0" aria-orientation="vertical"><span class="c">Çekiş</span><span class="f">Fren</span><i id="kolT"></i></div>
   </div>
   <div id="panoK" class="kb" hidden>
-    <button data-p="aku" id="aku" aria-pressed="false"><b>Akü</b></button><button data-p="cer" id="cer" aria-pressed="false"><b>Cer gücü</b></button><button data-p="far" id="far" aria-pressed="false"><b>Farlar</b></button><button data-p="sil" id="sil" aria-pressed="false"><b>Silecek</b></button>
-    <button data-p="yon" id="yon"><small>Yön</small><b>İleri</b></button><button data-p="ato" id="ato" aria-pressed="false"><b>Otomatik sürüş</b></button><button data-p="hiz" id="hiz"><small>Zaman</small><b>×1</b></button><button data-p="serit" id="serit" aria-pressed="true"><b>Şerit asistanı</b></button><button data-p="cik"><b>Kabinden çık</b></button>
+    <button data-p="kapSol" id="kapSol" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M9.500 12h-4M7 10l-2 2 2 2"/></svg><b id="kapSolY">Kapı sol</b></button><button data-p="kapSag" id="kapSag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M14.500 12h4M17 10l2 2-2 2"/></svg><b id="kapSagY">Kapı sağ</b></button><button data-p="far" id="far" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6c5 0 6 3 6 6s-1 6-6 6z"/><path d="M3 7h3M3 12h3M3 17h3" transform="translate(14 0)"/></svg><b id="farY">Farlar</b></button><button data-p="sil" id="sil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c4-8 14-8 18 0"/><path d="M12 19 7 10"/><circle cx="12" cy="19" r="1.500"/></svg><b id="silY">Silecek</b></button><button data-p="aku" id="aku" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V4.500M17 7V4.500M6 13h4M14 13h4M16 11v4"/></svg><b id="akuY">Akü</b></button><button data-p="cer" id="cer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg><b id="cerY">Cer gücü</b></button><button data-p="ato" id="ato" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg><b id="atoY">Oto sürüş</b></button><button data-p="yon" id="yon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M8 4 4.500 8M8 4l3.500 4M16 4v16M16 20l-3.500-4M16 20l3.500-4"/></svg><b id="yonY">Yön: ileri</b></button><button data-p="serit" id="serit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20 9 4M19 20 15 4M12 5v3M12 11v3M12 17v3"/></svg><b id="seritY">Şerit asist.</b></button><button data-p="cik" id="cik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/></svg><b id="cikY">Kabinden çık</b></button>
   </div>
+  <div id="flas" hidden></div><div id="perdeG" hidden></div>
   <button id="dirSol" class="kb dir" hidden aria-label="Sola kır">◀</button><button id="dirSag" class="kb dir" hidden aria-label="Sağa kır">▶</button>
   <button id="etki" hidden></button><span id="mesafe" hidden></span>
   <div id="joy" hidden><i id="joyT"></i></div>
-  <div id="son" class="kart" hidden><h2>Son durak</h2><p id="sonM"></p><button id="sonDon">Karşı yöne sefere çık</button><button id="sonBit" class="ik">Mesaiyi bitir</button></div>
+  <div id="son" class="kart" hidden><h2 id="sonB">Son durak</h2><p id="sonM"></p><button id="sonDevam">Devam et, 5 durak daha</button><button id="sonDon">Karşı yöne sefere çık</button><button id="sonBit" class="ik">Mesaiyi bitir</button></div>
   <div id="haritaP" hidden><canvas id="harita2" aria-label="Aracın harita üzerindeki konumu"></canvas><div class="yak"><button id="hY" aria-label="Yakınlaştır">+</button><button id="hU" aria-label="Uzaklaştır">−</button></div><button id="haritaK">Kapat</button></div>
   <div id="duraklat" class="perde" hidden><div class="kart"><h2>Mola</h2>
-    <dl class="tus"><div><dt>Kol</dt><dd>W / S, X boş, B acil fren</dd></div><div><dt>Kapılar</dt><dd>Q sol, E sağ</dd></div><div><dt>Anons, korna</dt><dd>N, K</dd></div><div><dt>Far, silecek</dt><dd>L, R</dd></div><div><dt>Kamera, harita</dt><dd>C, M</dd></div><div><dt>Otomatik sürüş, zaman</dt><dd>T, H</dd></div><div><dt>Uyanıklık, yön</dt><dd>Boşluk, G</dd></div><div><dt>Bin, kabinden çık</dt><dd>F</dd></div></dl>
+    <dl class="tus"><div><dt>Kol</dt><dd>W / S, X boş, B acil fren</dd></div><div><dt>Kapılar</dt><dd>Q sol, E sağ</dd></div><div><dt>Anons, korna</dt><dd>N, K</dd></div><div><dt>Far, silecek</dt><dd>L, R</dd></div><div><dt>Kamera, harita</dt><dd>C, M</dd></div><div><dt>Otomatik sürüş, hızlan, durağa atla</dt><dd>T, H, J</dd></div><div><dt>Uyanıklık, yön</dt><dd>Boşluk, G</dd></div><div><dt>Bin, kabinden çık</dt><dd>F</dd></div></dl>
     <button id="devam">Devam et</button><button id="birak" class="ik">Mesaiyi bitir</button><button id="anaMenu" class="ik">Ana menü, kaydetmeden</button></div></div>
 </div>
 <div id="yukle" class="perde" hidden><p>Hat döşeniyor…</p></div>
-<div id="rapor" class="perde" hidden><div class="kart"><div class="rb"><b id="not">A</b><div><h2 id="raporB"></h2><p id="raporR"></p></div></div><dl id="raporL"></dl><ul id="raporO"></ul><button id="raporY">Yeni mesai, aynı hat</button><button id="raporM" class="ik">Hat seç</button></div></div>
+<div id="rapor" class="perde" hidden><div class="kart"><div class="rb"><b id="not">A</b><div><h2 id="raporB"></h2><p id="raporR"></p></div></div><ul id="raporG" class="gl"></ul><dl id="raporL"></dl><ul id="raporO"></ul><button id="raporY">Yeni mesai, aynı hat</button><button id="raporM" class="ik">Hat seç</button></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -83,7 +83,7 @@ export class Hat{
   kurp(s){ return this.K[this.ix(s)|0]; } yuzey(s){ return this.U[this.ix(s)|0]; } hiz(s){ return this.V[this.ix(s)|0]; }
   // karşı hattın yanal konumu
   karsi(s){ const w=this.h.tur==='metrobus'?1:-1, dar=this.h.tur==='metrobus'?3.7:this.h.tur==='tramvay'?3.5:4.1; let g=dar;
-    const d=this.enYakin(s); if(d&&d.ada){ const ada=d.gen+this.t.hw*2+.2, u=Math.max(0,d.a-s,s-d.b), k=this.h.tur==='tramvay'?55:110; if(u<k){ const q=1-u/k; g=dar+(ada-dar)*q*q*(3-2*q); } } return w*g; }
+    const d=this.enYakin(s); if(d&&d.ada){ const ada=d.gen+this.t.hw*2+.2, u=Math.max(0,d.a-s,s-d.b), k=this.h.tur==='tramvay'?80:190; if(u<k){ const q=1-u/k; g=dar+(ada-dar)*q*q*q*(q*(q*6-15)+10); } } return w*g; }
   enYakin(s){ let b=null,m=1e9; for(const d of this.D){ const e=Math.abs(d.s-s); if(e<m){m=e;b=d;} else if(d.s>s) break; } return b; }
   duraktaMi(s){ const d=this.enYakin(s); return d&&s>=d.a&&s<=d.b?d:null; }
 // izin en yakın noktasına uzaklık (32 m'den uzaksa 32)
