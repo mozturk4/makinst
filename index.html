@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İstanbul Makinisti</title>
+<meta name="claude:search" content="İstanbul'un gerçek metro, Marmaray, tramvay ve metrobüs hatlarında geçen, birinci şahıs görünümlü 3D makinist simülasyonu. Oyuncu haritadan hat seçer, perondan yürüyerek kabine biner, aracı hazırlar, kapıları açıp kapatır ve durakları sırayla gezer. Tren simülatörü, metro simulator, train driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="İstanbul'un gerçek raylı sistem ve metrobüs ağında 3D makinist simülasyonu">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c42a72'/%3E%3Cpath d='M9 7h14v14H9zM8 26l4-4M24 26l-4-4' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body data-hal="acilis">
+<p id="acilis">Hatlar yükleniyor…</p>
+
+<main id="menu">
+  <canvas id="harita" aria-label="İstanbul raylı sistem ve metrobüs haritası. Bir hatta dokunarak seç."></canvas>
+  <div class="yak"><button id="yakin" aria-label="Yakınlaştır">+</button><button id="uzak" aria-label="Uzaklaştır">−</button><button id="tumu">Tümü</button></div>
+  <section id="panel">
+    <h1>İstanbul Makinisti</h1>
+    <p id="kariyer"></p>
+    <div id="turler" class="sek" role="group" aria-label="Taşıt türü"></div>
+    <div id="hatlar" role="group" aria-label="Hat"></div>
+    <div id="hatAd"></div>
+    <p id="hatBilgi"></p>
+    <div id="yonler" role="group" aria-label="Yön"></div>
+    <div class="ay">
+      <label class="gen">Mesaiye başlanacak durak<select id="bas"></select></label>
+      <label>Saat<select id="saat"><option value="sabah">Sabah 07:15</option><option value="ogle">Öğle 12:30</option><option value="aksam">Akşam 18:12</option><option value="gece">Gece 22:30</option></select></label>
+      <label>Hava<select id="hava"><option value="acik">Açık</option><option value="yagmur">Yağmurlu</option><option value="sis">Sisli</option><option value="kar">Karlı</option></select></label>
+      <label class="gen">Zorluk<select id="zor"><option value="stajyer">Stajyer: uyanıklık düğmesi yok, az trafik</option><option value="kidemli">Kıdemli: uyanıklık düğmesi, sık sinyal kısıtı</option></select></label>
+    </div>
+    <details><summary id="durakOz">Tüm duraklar</summary><ol id="duraklar"></ol></details>
+    <p id="hata" hidden>Bu cihazda 3D görüntü (WebGL) açılamadı. Tarayıcını güncelleyip yeniden dene.</p>
+    <p class="not">Bağımsız bir hayran oyunudur; Metro İstanbul, TCDD ve İETT ile bağlantısı yoktur. Hat ve durak konumları gerçektir; istasyon içleri, çevre yapılar ve peron yönleri temsilidir.</p>
+    <div class="alt"><button id="basla">Mesaiye başla</button></div>
+  </section>
+</main>
+
+<div id="oyun" hidden>
+  <canvas id="sahne"></canvas>
+  <div id="pip" hidden><span>Peron kamerası</span></div>
+  <header id="ust">
+    <span id="hatRz"></span>
+    <div class="sr"><small>Sıradaki</small><span id="uzak2"></span><b id="sirada"></b></div>
+    <div class="zm"><b id="saatY"></b><span id="gecik"></span></div>
+    <div class="pn"><b id="puan">0</b><small>puan</small></div>
+  </header>
+  <nav id="arac"><button data-p="harita">Harita</button><button data-p="kamera" class="kb">Kamera</button><button data-p="ses" id="ses" aria-pressed="true">Ses</button><button data-p="dur">Duraklat</button></nav>
+  <div id="gorev"><span id="gorevM"></span><button id="gorevB" hidden></button></div>
+  <p id="bildirim" role="status" hidden></p>
+  <p id="altyazi" hidden></p>
+  <div id="sinyal" class="kb" hidden><i></i><i></i><i></i><b></b></div>
+  <div id="durC" class="kb" hidden><i></i><u id="durI"></u><b id="durM"></b></div>
+  <div id="kumanda" class="kb">
+    <div id="gosterge"><b id="hizS">0</b><small>km/sa</small><span id="limS">80</span><em id="sonraL" hidden></em><small class="yl"><b id="yolcuS">0</b> yolcu</small></div>
+    <div id="dug">
+      <button data-p="kapSol" id="kapSol" aria-pressed="false"><b>Kapı sol</b></button><button data-p="kapSag" id="kapSag" aria-pressed="false"><b>Kapı sağ</b></button>
+      <button data-p="anons"><b>Anons</b></button><button data-p="korna"><b>Korna</b></button>
+      <button data-p="uyan" id="uyan"><b>Uyanığım</b></button><button id="panoA" aria-expanded="false"><b>Pano</b></button>
+    </div>
+    <div id="kol" role="slider" tabindex="0" aria-label="Sürüş kolu" aria-valuemin="-5" aria-valuemax="4" aria-valuenow="0" aria-orientation="vertical"><span class="c">Çekiş</span><span class="f">Fren</span><i id="kolT"></i></div>
+  </div>
+  <div id="panoK" class="kb" hidden>
+    <button data-p="aku" id="aku" aria-pressed="false"><b>Akü</b></button><button data-p="cer" id="cer" aria-pressed="false"><b>Cer gücü</b></button><button data-p="far" id="far" aria-pressed="false"><b>Farlar</b></button><button data-p="sil" id="sil" aria-pressed="false"><b>Silecek</b></button>
+    <button data-p="yon" id="yon"><small>Yön</small><b>İleri</b></button><button data-p="ato" id="ato" aria-pressed="false"><b>Otomatik sürüş</b></button><button data-p="hiz" id="hiz"><small>Zaman</small><b>×1</b></button><button data-p="serit" id="serit" aria-pressed="true"><b>Şerit asistanı</b></button><button data-p="cik"><b>Kabinden çık</b></button>
+  </div>
+  <button id="dirSol" class="kb dir" hidden aria-label="Sola kır">◀</button><button id="dirSag" class="kb dir" hidden aria-label="Sağa kır">▶</button>
+  <button id="etki" hidden></button><span id="mesafe" hidden></span>
+  <div id="joy" hidden><i id="joyT"></i></div>
+  <div id="son" class="kart" hidden><h2>Son durak</h2><p id="sonM"></p><button id="sonDon">Karşı yöne sefere çık</button><button id="sonBit" class="ik">Mesaiyi bitir</button></div>
+  <div id="haritaP" hidden><canvas id="harita2" aria-label="Aracın harita üzerindeki konumu"></canvas><div class="yak"><button id="hY" aria-label="Yakınlaştır">+</button><button id="hU" aria-label="Uzaklaştır">−</button></div><button id="haritaK">Kapat</button></div>
+  <div id="duraklat" class="perde" hidden><div class="kart"><h2>Mola</h2>
+    <dl class="tus"><div><dt>Kol</dt><dd>W / S, X boş, B acil fren</dd></div><div><dt>Kapılar</dt><dd>Q sol, E sağ</dd></div><div><dt>Anons, korna</dt><dd>N, K</dd></div><div><dt>Far, silecek</dt><dd>L, R</dd></div><div><dt>Kamera, harita</dt><dd>C, M</dd></div><div><dt>Otomatik sürüş, zaman</dt><dd>T, H</dd></div><div><dt>Uyanıklık, yön</dt><dd>Boşluk, G</dd></div><div><dt>Bin, kabinden çık</dt><dd>F</dd></div></dl>
+    <button id="devam">Devam et</button><button id="birak" class="ik">Mesaiyi bitir</button><button id="anaMenu" class="ik">Ana menü, kaydetmeden</button></div></div>
+</div>
+<div id="yukle" class="perde" hidden><p>Hat döşeniyor…</p></div>
+<div id="rapor" class="perde" hidden><div class="kart"><div class="rb"><b id="not">A</b><div><h2 id="raporB"></h2><p id="raporR"></p></div></div><dl id="raporL"></dl><ul id="raporO"></ul><button id="raporY">Yeni mesai, aynı hat</button><button id="raporM" class="ik">Hat seç</button></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
